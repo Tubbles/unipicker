@@ -1,7 +1,7 @@
-DESTDIR = 
 PREFIX = $(DESTDIR)/usr/local
 UNICODE_VERSION = 15.1.0
 
+.PHONY: all
 all: symbols
 
 Blocks.txt:
@@ -15,13 +15,25 @@ BlocksReduced.txt: Blocks.txt Blocks.patch
 symbols: BlocksReduced.txt
 	./generate-symbols.py $< > "$@"
 
+.PHONY: install
 install: symbols
 	install -d -m755 $(PREFIX)/bin
 	install -m755 unipicker $(PREFIX)/bin/unipicker
 	install -d -m755 $(PREFIX)/share/unipicker
 	install -m644 symbols $(PREFIX)/share/unipicker/symbols
-	install -d -m755 $(DESTDIR)/etc
-	install -b -m644 unipickerrc $(DESTDIR)/etc/unipickerrc
+	install -d -m755 $(PREFIX)/etc
+	install -b -m644 unipickerrc $(PREFIX)/etc/unipickerrc
 
+.PHONY: uninstall
+uninstall: remove
+
+.PHONY: remove
+remove:
+	-rm -i $(PREFIX)/bin/unipicker
+	-rm -i $(PREFIX)/share/unipicker/symbols
+	-rmdir -i $(PREFIX)/share/unipicker
+	-rm -i $(PREFIX)/etc/unipickerrc
+
+.PHONY: clean
 clean:
 	rm -f Blocks.txt BlocksReduced.txt symbols
